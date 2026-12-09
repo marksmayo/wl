@@ -14,6 +14,7 @@ import { LiveWeighedInToday } from "@/components/LiveWeighedInToday";
 import { AnimatedIn } from "@/components/AnimatedIn";
 import { LiveCompetitionStatus } from "@/components/LiveCompetitionStatus";
 import { BadgeAnnouncer } from "@/components/BadgeAnnouncer";
+import { WinnerCelebration } from "@/components/WinnerCelebration";
 import { evaluateAndAwardBadges, loadBadgeContext } from "@/lib/badges/evaluate";
 import { detectDevice } from "@/lib/badges/device";
 import { computeRanksEverHeld } from "@/lib/badges/rankHistory";
@@ -41,6 +42,7 @@ export default async function LeaderboardPage() {
   const status = competitionStatus();
   const fallbackDays =
     status === "upcoming" ? daysUntilStart() : status === "active" ? daysRemaining() : 0;
+  const winner = status === "ended" ? (entries.find((e) => e.rank === 1) ?? null) : null;
 
   const ranksEverHeld = computeRanksEverHeld(chartData, participants);
   const newBadges = await evaluateAndAwardBadges({
@@ -83,6 +85,12 @@ export default async function LeaderboardPage() {
           </p>
         </div>
       </AnimatedIn>
+
+      {winner && (
+        <AnimatedIn delay={0.08} className="mt-8">
+          <WinnerCelebration winnerName={winner.fullName} />
+        </AnimatedIn>
+      )}
 
       <AnimatedIn delay={0.1} className="mt-8">
         <div className="glass rounded-2xl p-6">
