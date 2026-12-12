@@ -17,10 +17,13 @@ type Spark = {
 
 /**
  * Shown on the leaderboard once the competition's over: a looping fireworks
- * show plus the winner's name in marquee lights. The fireworks are purely
- * decorative (who won is already spelled out in the banner text below them),
- * so — unlike the chart draw-ins elsewhere in this app — they're fine to
- * skip under prefers-reduced-motion rather than needing a fallback.
+ * show plus the winner's name in marquee lights.
+ *
+ * Deliberately NOT gated on prefers-reduced-motion — same reasoning as
+ * WeightChart's line draw-in and the nudge chip animations. iOS Safari
+ * reports reduced-motion whenever Low Power Mode is on, which plenty of
+ * people leave on all the time for battery life, not because they want a
+ * one-off end-of-competition celebration to silently never fire.
  */
 export function WinnerCelebration({ winnerName }: { winnerName: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,8 +33,6 @@ export function WinnerCelebration({ winnerName }: { winnerName: string }) {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     function resize() {
       if (!canvas) return;
