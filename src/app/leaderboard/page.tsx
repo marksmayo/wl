@@ -2,7 +2,7 @@ import { after } from "next/server";
 import { verifySession } from "@/lib/dal";
 import { getLeaderboardData } from "@/lib/leaderboard";
 import { buildColorMap } from "@/lib/chartColors";
-import { competitionStatus, daysRemaining, daysUntilStart } from "@/lib/competition";
+import { competitionStatus, computeLongestGaps, daysRemaining, daysUntilStart } from "@/lib/competition";
 import {
   LazyWeightChart,
   LazyWeightLossRaceChart,
@@ -45,6 +45,10 @@ export default async function LeaderboardPage() {
   const top3 = entries
     .filter((e) => e.rank !== null && e.rank <= 3)
     .map((e) => ({ rank: e.rank as number, fullName: e.fullName, percentChange: e.percentChange }));
+  const goalAchievers = entries
+    .filter((e) => e.goalProgressPercent !== null && e.goalProgressPercent >= 100)
+    .map((e) => ({ fullName: e.fullName }));
+  const slacker = computeLongestGaps(roster)[0] ?? null;
 
   const ranksEverHeld = computeRanksEverHeld(chartData, participants);
   const newBadges = await evaluateAndAwardBadges({
@@ -89,7 +93,12 @@ export default async function LeaderboardPage() {
       </AnimatedIn>
 
       <AnimatedIn delay={0.08} className="mt-8">
-        <LiveWinnerCelebration top3={top3} fallbackEnded={status === "ended"} />
+        <LiveWinnerCelebration
+          top3={top3}
+          goalAchievers={goalAchievers}
+          slacker={slacker}
+          fallbackEnded={status === "ended"}
+        />
       </AnimatedIn>
 
       <AnimatedIn delay={0.1} className="mt-8">

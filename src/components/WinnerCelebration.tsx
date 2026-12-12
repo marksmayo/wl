@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Podium } from "@/components/Podium";
+import { EndOfCompHighlights } from "@/components/EndOfCompHighlights";
 
 const COLORS = ["#ffd700", "#34e0a1", "#7c5cff", "#38bdf8", "#f43f5e"];
 const GRAVITY = 0.05;
@@ -28,8 +29,12 @@ type Spark = {
  */
 export function WinnerCelebration({
   top3,
+  goalAchievers,
+  slacker,
 }: {
   top3: { rank: number; fullName: string; percentChange: number | null }[];
+  goalAchievers: { fullName: string }[];
+  slacker: { fullName: string; longestGapDays: number } | null;
 }) {
   const winnerName = top3[0]?.fullName ?? "";
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -139,6 +144,7 @@ export function WinnerCelebration({
           🏆 {winnerName} wins! 🏆
         </p>
         <Podium top3={top3} />
+        <EndOfCompHighlights goalAchievers={goalAchievers} slacker={slacker} />
       </div>
     </>
   );

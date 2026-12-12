@@ -21,9 +21,13 @@ function subscribe() {
  */
 export function LiveWinnerCelebration({
   top3,
+  goalAchievers,
+  slacker,
   fallbackEnded,
 }: {
   top3: { rank: number; fullName: string; percentChange: number | null }[];
+  goalAchievers: { fullName: string }[];
+  slacker: { fullName: string; longestGapDays: number } | null;
   fallbackEnded: boolean;
 }) {
   const cacheRef = useRef<{ key: string; value: boolean } | null>(null);
@@ -45,5 +49,5 @@ export function LiveWinnerCelebration({
   const ended = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   if (!ended || top3.length === 0) return null;
-  return <WinnerCelebration top3={top3} />;
+  return <WinnerCelebration top3={top3} goalAchievers={goalAchievers} slacker={slacker} />;
 }

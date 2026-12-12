@@ -115,3 +115,35 @@ export function computeWeighedInList(
     .filter((r) => r.loggedDates.includes(todayKey))
     .map((r) => ({ id: r.id, fullName: r.fullName }));
 }
+
+export type SlackerCandidate = { id: string; fullName: string; longestGapDays: number };
+
+/**
+ * For the end-of-competition "Slacker Award" — everyone's longest stretch
+ * without a weigh-in anywhere across the whole competition (not just since
+ * their last entry), sorted worst-first. Someone who never logged at all
+ * gets the full competition length as their gap. A diligent daily logger's
+ * worst gap is naturally just 1 day (the normal day-to-day cadence), so no
+ * special-casing is needed to keep them off the top of this list.
+ */
+export function computeLongestGaps(
+  roster: { id: string; fullName: string; loggedDates: string[] }[]
+): SlackerCandidate[] {
+  const gaps = roster.map((r) => {
+    if (r.loggedDates.length === 0) {
+      return {
+        id: r.id,
+        fullName: r.fullName,
+        longestGapDays: daysBetweenKeys(COMPETITION_END, COMPETITION_START),
+      };
+    }
+    let maxGap = daysBetweenKeys(r.loggedDates[0], COMPETITION_START);
+    for (let i = 1; i < r.loggedDates.length; i++) {
+      maxGap = Math.max(maxGap, daysBetweenKeys(r.loggedDates[i], r.loggedDates[i - 1]));
+    }
+    maxGap = Math.max(maxGap, daysBetweenKeys(COMPETITION_END, r.loggedDates[r.loggedDates.length - 1]));
+    return { id: r.id, fullName: r.fullName, longestGapDays: maxGap };
+  });
+  gaps.sort((a, b) => b.longestGapDays - a.longestGapDays);
+  return gaps;
+}
