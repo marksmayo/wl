@@ -42,7 +42,9 @@ export default async function LeaderboardPage() {
   const status = competitionStatus();
   const fallbackDays =
     status === "upcoming" ? daysUntilStart() : status === "active" ? daysRemaining() : 0;
-  const winner = entries.find((e) => e.rank === 1) ?? null;
+  const top3 = entries
+    .filter((e) => e.rank !== null && e.rank <= 3)
+    .map((e) => ({ rank: e.rank as number, fullName: e.fullName, percentChange: e.percentChange }));
 
   const ranksEverHeld = computeRanksEverHeld(chartData, participants);
   const newBadges = await evaluateAndAwardBadges({
@@ -87,10 +89,7 @@ export default async function LeaderboardPage() {
       </AnimatedIn>
 
       <AnimatedIn delay={0.08} className="mt-8">
-        <LiveWinnerCelebration
-          winnerName={winner?.fullName ?? null}
-          fallbackEnded={status === "ended"}
-        />
+        <LiveWinnerCelebration top3={top3} fallbackEnded={status === "ended"} />
       </AnimatedIn>
 
       <AnimatedIn delay={0.1} className="mt-8">

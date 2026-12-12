@@ -20,10 +20,10 @@ function subscribe() {
  * matches hydration), then corrects against the visitor's actual local date.
  */
 export function LiveWinnerCelebration({
-  winnerName,
+  top3,
   fallbackEnded,
 }: {
-  winnerName: string | null;
+  top3: { rank: number; fullName: string; percentChange: number | null }[];
   fallbackEnded: boolean;
 }) {
   const cacheRef = useRef<{ key: string; value: boolean } | null>(null);
@@ -44,6 +44,6 @@ export function LiveWinnerCelebration({
 
   const ended = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  if (!ended || !winnerName) return null;
-  return <WinnerCelebration winnerName={winnerName} />;
+  if (!ended || top3.length === 0) return null;
+  return <WinnerCelebration top3={top3} />;
 }

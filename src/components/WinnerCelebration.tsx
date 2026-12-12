@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Podium } from "@/components/Podium";
 
 const COLORS = ["#ffd700", "#34e0a1", "#7c5cff", "#38bdf8", "#f43f5e"];
 const GRAVITY = 0.05;
@@ -17,7 +18,7 @@ type Spark = {
 
 /**
  * Shown on the leaderboard once the competition's over: a looping fireworks
- * show plus the winner's name in marquee lights.
+ * show, the winner's name in marquee lights, and a podium for the top 3.
  *
  * Deliberately NOT gated on prefers-reduced-motion — same reasoning as
  * WeightChart's line draw-in and the nudge chip animations. iOS Safari
@@ -25,7 +26,12 @@ type Spark = {
  * people leave on all the time for battery life, not because they want a
  * one-off end-of-competition celebration to silently never fire.
  */
-export function WinnerCelebration({ winnerName }: { winnerName: string }) {
+export function WinnerCelebration({
+  top3,
+}: {
+  top3: { rank: number; fullName: string; percentChange: number | null }[];
+}) {
+  const winnerName = top3[0]?.fullName ?? "";
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -132,6 +138,7 @@ export function WinnerCelebration({ winnerName }: { winnerName: string }) {
         <p className="animate-winner-glow mt-2 text-3xl font-bold text-gradient sm:text-4xl">
           🏆 {winnerName} wins! 🏆
         </p>
+        <Podium top3={top3} />
       </div>
     </>
   );
