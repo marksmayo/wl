@@ -86,3 +86,5 @@ can register and start logging weigh-ins.
 - Each user picks lbs or kg at signup; the leaderboard compares everyone by
   **percent change**, not raw weight, so mixed units are fine.
 - One weigh-in per person per day; re-submitting the same date updates it.
+- Leaderboard data (standings, charts, goal progress) is cached for up to an
+  hour and refreshed on every weigh-in/profile change.
